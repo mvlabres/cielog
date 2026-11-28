@@ -67,10 +67,15 @@ if(isset($_GET['employeeAccessId']) && $_GET['employeeAccessId'] != null){
 
 if(isset($_POST['employeeId']) && $_POST['employeeId'] != null){
 
-    $result = $employeeAccessController->save($_POST, $action);
+    //novos acessos so sao criados uma vez por token (evita registro duplicado por reenvio do formulario)
+    if($action == 'save' && !consumeFormToken($_POST['formToken'] ?? null)){
+        warningAlert('Este acesso já foi registrado ou o formulário expirou. Confira a lista de acessos antes de tentar novamente.');
+    }else{
+        $result = $employeeAccessController->save($_POST, $action);
 
-    if($result->hasError) errorAlert($result->result.$result->errorMessage);
-    else echo "<script>window.location='index.php?action=access-save&list-type=employee'</script>";
+        if($result->hasError) errorAlert($result->result.$result->errorMessage);
+        else echo "<script>window.location.replace('index.php?action=access-save&list-type=employee')</script>";
+    }
 }
 
 //verifica a entrada via get, quando vem da tela de lista de colaboradores
@@ -111,9 +116,10 @@ if($employeesResult->hasError) errorAlert($employeesResult->result.$employeesRes
 <div class="row">
     <div class="panel panel-default">
         <div class="panel-body">
-            <form method="post" action="#" onsubmit="return checkEmployeeAccessSubmit()">
+            <form method="post" action="#" onsubmit="return checkEmployeeAccessSubmit(this)">
                 <div class="row">
                     <div class="col-lg-12">
+                        <input  type="hidden" name="formToken" value="<?=generateFormToken() ?>" >
                         <input  type="hidden" name="accessId" value="<?=$employeeAccess->getId() ?>" >
                         <input  type="hidden" name="employeeId" value="<?=$employee->getId() ?>" >
                         <input  type="hidden" name="action" value="<?=$action ?>" >

@@ -20,6 +20,29 @@
     </div>';
   }
 
+  // token de uso unico para impedir que o mesmo formulario seja processado mais de uma vez
+  function generateFormToken(){
+
+    $token = bin2hex(random_bytes(16));
+
+    if(!isset($_SESSION['form_tokens'])) $_SESSION['form_tokens'] = [];
+
+    $_SESSION['form_tokens'][$token] = time();
+
+    //mantem apenas os ultimos tokens gerados
+    $_SESSION['form_tokens'] = array_slice($_SESSION['form_tokens'], -20, null, true);
+
+    return $token;
+  }
+
+  function consumeFormToken($token){
+
+    if(empty($token) || !isset($_SESSION['form_tokens'][$token])) return false;
+
+    unset($_SESSION['form_tokens'][$token]);
+    return true;
+  }
+
   function setRotation(){
 
     $ROTATION_TYPES = ['07:00 às 19:00hr', '19:00 às 07:00hr'];

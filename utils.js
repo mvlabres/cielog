@@ -795,12 +795,38 @@ const setTableLength = (qtde) => {
 
 }
 
-const checkDriverAccessSubmit = () => {
-    return document.getElementById('driverId').value; 
+// impede o envio duplicado do formulario (duplo clique, enter repetido, etc.)
+const lockFormSubmit = (form) => {
+
+    if(form.dataset.submitting === 'true') return false;
+
+    form.dataset.submitting = 'true';
+
+    const btn = document.getElementById('user-save-btn');
+    if(btn) btn.disabled = true;
+
+    return true;
 }
 
-const checkEmployeeAccessSubmit = () => {
-    return document.getElementById('employeeId').value; 
+// libera o formulario caso a pagina seja restaurada pelo botao voltar do navegador
+window.addEventListener('pageshow', (event) => {
+    if(!event.persisted) return;
+
+    document.querySelectorAll('form[data-submitting="true"]').forEach((form) => {
+        form.dataset.submitting = 'false';
+        const btn = document.getElementById('user-save-btn');
+        if(btn) btn.disabled = false;
+    });
+});
+
+const checkDriverAccessSubmit = (form) => {
+    if(!form.elements['driverId'].value) return false;
+    return lockFormSubmit(form);
+}
+
+const checkEmployeeAccessSubmit = (form) => {
+    if(!form.elements['employeeId'].value) return false;
+    return lockFormSubmit(form);
 }
 
 const manageEndDate = (element) => {
