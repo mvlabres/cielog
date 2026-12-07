@@ -14,7 +14,7 @@ let inactiveColumnsTemp = [];
 
 const dt = new DataTransfer();
 
-const PROGRESS_TIME = 30000;
+const PROGRESS_TIME = 300000;
 
 let automatedTimeIsOn = true;
 

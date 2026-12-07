@@ -91,7 +91,7 @@ if($_SESSION['FUNCTION_ACCESS']['edit_access'] == 'hidden') {
 
     <div class="<?=$componentsClass ?>" >
         <div class="panel-progress">
-            <progress id="panel-progress" value="30000" max="30000"></progress>
+            <progress id="panel-progress" value="300000" max="300000"></progress>
         </div>
         <div>
             <div class="form-check">
